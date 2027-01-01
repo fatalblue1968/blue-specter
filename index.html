@@ -47,7 +47,7 @@ footer{border-top:1px solid #15365c;padding:34px 0 50px;color:var(--mist);displa
 dialog{background:var(--room);color:var(--ice);border:2px solid var(--wall);border-radius:12px;padding:26px;width:min(440px,100% - 32px)}dialog::backdrop{background:rgba(1,6,16,.78)}
 dialog h2{font-size:2.1rem}dialog p{margin-top:10px;color:#cfe3f5}dialog label{display:block;font-weight:700;margin:20px 0 6px}
 dialog input{font:inherit;width:100%;padding:12px;border-radius:8px;border:2px solid var(--wall);background:var(--night);color:var(--ice)}
-dialog button{font:inherit;font-weight:700;width:100%;min-height:50px;margin-top:12px;border-radius:8px;cursor:pointer;background:var(--night);color:var(--ice);border:2px solid var(--wall)}dialog button:hover{border-color:var(--blue)}dialog .go{background:var(--blue);color:#021024;border-color:var(--blue)}dialog .skip{background:none;border:0;font-weight:400;text-decoration:underline;color:#7fd2ff;margin-top:6px}dialog .err{color:var(--ember);min-height:0;margin-top:6px}
+dialog button{font:inherit;font-weight:700;width:100%;min-height:50px;margin-top:12px;border-radius:8px;cursor:pointer;background:var(--night);color:var(--ice);border:2px solid var(--wall)}dialog button:hover{border-color:var(--blue)}dialog .go{background:var(--blue);color:#021024;border-color:var(--blue)}dialog #x{float:right;width:46px;min-height:46px;margin:-12px -12px 4px 10px;font-size:1.9rem;line-height:1;font-weight:400;background:none;border:0;color:var(--ice)}dialog #x:hover{color:#7fd2ff}dialog .err{color:var(--ember);min-height:0;margin-top:6px}
 @media(max-width:860px){nav a:not(:last-child){display:none}.hero,.team,.get,.plain dl{grid-template-columns:minmax(0,1fr)}.hero{gap:34px;padding-bottom:56px}#hunt{padding-top:0}.hero .logo{width:124px;border-radius:28px;margin-bottom:18px}.team,.get{gap:36px}section{padding:56px 0}
 .shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;margin-inline:-22px;padding:0 22px 12px}.shots figure{flex:0 0 74%;scroll-snap-align:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -88,7 +88,7 @@ dialog button{font:inherit;font-weight:700;width:100%;min-height:50px;margin-top
 <details><summary>Is there an iPhone version?</summary><p>Not yet. Blue Specter is Android only.</p></details>
 <details><summary>Do I need more than one phone?</summary><p>No. Start hunt, Ghost camera, Walk mode and all the tools work on one phone. Only Team hunt needs three or more.</p></details>
 <details><summary>How does the spirit box work?</summary><p>It sweeps through speech-like sounds made on the phone and stops when a sensor jumps. It doesn't use radio stations.</p></details>
-<details><summary>Does this website track me?</summary><p>It counts visits with a simple counter that doesn't use cookies.</p></details>
+<details><summary>Does this website track me?</summary><p>It counts visits with a simple counter that doesn't use cookies. If you answer the question about your organization, your answer goes to a private Google Form that only we can read. You can close it without answering.</p></details>
 <details><summary>Does it measure temperature?</summary><p>Most phones have no air temperature sensor, so don't count on it for cold spots.</p></details>
 <details><summary>How do I get updates?</summary><p>Download the new file from the same itch.io page and install it over the old one. Your saved cases stay.</p></details></div></section>
 <footer class="wrap"><span>Blue Specter, made by Fatalblue1968</span><a href="mailto:bluespecterapp@gmail.com">bluespecterapp@gmail.com</a><a href="https://fatalblue1968.itch.io/support-blue-specter">Support Blue Specter</a><a href="https://hits.sh/fatalblue1968.github.io/blue-specter/"><img src="https://hits.sh/fatalblue1968.github.io/blue-specter.svg?label=visits&amp;color=0b6fb0&amp;labelColor=08203f" alt="Visit counter" height="20" style="display:block"></a></footer>
@@ -111,5 +111,21 @@ plan.addEventListener('click',e=>{const p=new DOMPoint(e.clientX,e.clientY).matr
 $('go').onclick=()=>hit(100+Math.random()*400,100+Math.random()*340);
 for(const k of[3,5])$('b'+k).onclick=()=>{n=k;$('b3').setAttribute('aria-pressed',k==3);$('b5').setAttribute('aria-pressed',k==5);phones();hit(...last)};
 phones();hit(...last)})();
+</script>
+<dialog id="ask" aria-labelledby="askh"><form id="askf" novalidate><button type="button" id="x" aria-label="Close">&times;</button><h2 id="askh" tabindex="-1" autofocus style="outline:0">Are you with an organization, or private?</h2>
+<label for="org">Your answer</label><input id="org" maxlength="80" autocomplete="off" placeholder="Organization name, or private"><p class="err" id="orge" role="alert"></p><button class="go" type="submit">Send</button></form></dialog>
+<script>
+(function(){
+var d=document.getElementById("ask"),org=document.getElementById("org"),er=document.getElementById("orge"),mem=false;
+if(!d.showModal)return;
+function asked(){try{return mem||localStorage.getItem("asked")==="1"}catch(e){return mem}}
+function close(){mem=true;try{localStorage.setItem("asked","1")}catch(e){}if(d.open)d.close()}
+function send(v){try{fetch("https://docs.google.com/forms/d/e/1FAIpQLScX5hdf3n9QOE254PZTA_Q6SZjT3YNAvIxEgWuruC35Fea_MQ/formResponse",{method:"POST",mode:"no-cors",credentials:"omit",keepalive:true,body:new URLSearchParams({"entry.1876265847":v})}).catch(function(){})}catch(e){}}
+function scrolled(){if(scrollY<60)return;removeEventListener("scroll",scrolled);if(!asked())d.showModal()}
+addEventListener("scroll",scrolled,{passive:true});
+document.getElementById("askf").addEventListener("submit",function(e){e.preventDefault();var v=org.value.replace(/\s+/g," ").trim().slice(0,80);if(!v){er.textContent="Type an answer, or tap the X to close.";org.focus();return}send(v);close()});
+document.getElementById("x").onclick=close;
+d.addEventListener("cancel",function(){mem=true;try{localStorage.setItem("asked","1")}catch(e){}});
+})();
 </script>
 </body></html>
